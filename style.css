@@ -9,7 +9,7 @@
   --fs-tagline: clamp(0.85rem, 0.4vw + 0.75rem, 1rem);
   --fs-poem-title: clamp(2.5rem, 4vw + 1rem, 4rem);
   --fs-poem-author: clamp(0.95rem, 0.4vw + 0.85rem, 1.15rem);
-  --fs-poem-body:  clamp(1.rem, 0.6vw + 0.85rem, 1.25rem);
+  --fs-poem-body:  clamp(1.125rem, 0.6vw + 0.95rem, 1.375rem);
   --fs-btn:        clamp(0.75rem, 0.3vw + 0.65rem, 1rem);
   --fs-footer:     clamp(0.75rem, 0.2vw + 0.7rem, 0.85rem);
   --blockquote: clamp(0.65rem, 0.2vw + 0.55rem, 0.9rem);
@@ -28,6 +28,8 @@
   --line:      #44475a;
   --fg:        #f8f8f2;
   --muted:     #6272a4;
+  --muted-text: #8a95c2;   /* Dracula comment, lifted to 4.8:1 for small text */
+  --focus:     var(--yellow);
   --cyan:      #8be9fd;
   --green:     #50fa7b;
   --orange:    #ffb86c;
@@ -70,13 +72,15 @@
   --line:      #e3e0da;
   --fg:        #262521;
   --muted:     #8c8880;
+  --muted-text: #6b675f;   /* 5.3:1 on the paper background */
+  --focus:     #5b5bd6;
   --cyan:      #232323;
   --green:     #4c8c5c;
   --orange:    #b5763b;
   --pink:      #232323;
   --purple:    #5b5bd6;
-  --red:       #232323;
-  --yellow:    #a68b2c;
+  --red:       #b3261e;
+  --yellow:    #7a6620;   /* was #a68b2c (3.3:1); same ochre, readable */
 
   --font-display: 'Instrument Serif', serif;
   --font-body:    'Open Sans', sans-serif;
@@ -111,6 +115,8 @@
   --line:      #44475a;
   --fg:        #f8f8f2;
   --muted:     #6272a4;
+  --muted-text: #8a95c2;   /* Dracula comment, lifted to 4.8:1 for small text */
+  --focus:     var(--yellow);
   --cyan:      #8be9fd;
   --green:     #50fa7b;
   --orange:    #ffb86c;
@@ -153,6 +159,8 @@
   --line:      #1f3d1f;
   --fg:        #39ff6a;
   --muted:     #2a9c4a;
+  --muted-text: #2a9c4a;
+  --focus:     #ccff33;
   --cyan:      #6dffc7;
   --green:     #39ff6a;
   --orange:    #ccff33;
@@ -263,8 +271,8 @@ body {
   font-size: var(--fs-tagline);
   letter-spacing: 2px;
   text-transform: var(--tagline-transform);
-  color: var(--muted);
-  margin: clamp(0.5rem, 1.5vw, 1rem) 0 0;
+  color: var(--muted-text);
+  margin: clamp(1rem, 2.5vw, 1.75rem) 0 0;
 }
 
 /* ==================== THEME PICKER ===================== */
@@ -274,7 +282,7 @@ body {
   align-items: center;
   justify-content: center;
   gap: 0.6em;
-  margin: clamp(1rem, 3vw, 1.5rem) 0 0;
+  margin: clamp(1.25rem, 3.5vw, 2rem) 0 0;
   font-family: var(--font-ui);
 }
 
@@ -282,7 +290,7 @@ body {
   font-size: var(--fs-footer);
   letter-spacing: 1.5px;
   text-transform: var(--tagline-transform, lowercase);
-  color: var(--muted);
+  color: var(--muted-text);
 }
 
 .theme-select {
@@ -302,7 +310,12 @@ body {
 .theme-select:focus-visible {
   border-color: var(--purple);
   color: var(--purple);
-  outline: none;
+}
+
+/* One visible focus ring for every control, in each theme's own color */
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
 }
 
 .theme-select option {
@@ -330,7 +343,8 @@ body {
   border: 1px solid var(--line);
   border-radius: var(--card-radius);
   padding: clamp(1.75rem, 5vw, 3.5rem) clamp(1.5rem, 5vw, 3.5rem);
-  min-height: 320px;
+  /* Reserve roughly a poem's height so the buttons don't jump when it arrives */
+  min-height: clamp(22rem, 60vh, 34rem);
   box-shadow: var(--poem-shadow);
   transition: opacity 0.5s ease, box-shadow 0.4s ease, border-radius 0.4s ease;
 }
@@ -367,7 +381,7 @@ body {
 }
 
 /* Poem typography (rendered from markdown) */
-.poem h1 {
+.poem .poem-title {
   font-family: var(--font-display);
   font-size: var(--fs-poem-title);
   text-transform: var(--title-transform);
@@ -380,8 +394,8 @@ body {
 }
 
 .poem .author,
-.poem h1 + p em,
-.poem h1 + p {
+.poem .poem-title + p em,
+.poem .poem-title + p {
   display: block;
   font-style: italic;
   font-size: var(--fs-poem-author);
@@ -400,8 +414,28 @@ body {
   white-space: normal;
 }
 
-.poem .body {
-  white-space: pre-wrap;     /* preserve hard line breaks for poetry */
+/* Each line of verse is a .line (see splitIntoLines in script.js).
+   Spaces inside a line are kept; a line too long for the screen
+   wraps with a hanging indent, the way printed poetry does. */
+.poem .body .line {
+  display: block;
+  white-space: pre-wrap;
+  /* Deeper than a poet's own indents, so a runover never reads as one */
+  padding-left: 3em;
+  text-indent: -3em;
+}
+
+/* The poem itself is set in the theme's reading face (Instrument Serif,
+   Lora, Space Mono...), not the UI sans the buttons use. */
+.poem .body,
+.poem .body p {
+  font-family: var(--font-body);
+  font-weight: 400;
+}
+[data-theme="cyberpunk"] .poem .body p,
+:root:not([data-theme]) .poem .body p {
+  font-size: calc(var(--fs-poem-body) * 1.15);  /* Instrument Serif runs small */
+  line-height: 1.6;
 }
 
 .poem em { color: var(--yellow); font-style: italic; }
@@ -418,7 +452,6 @@ body {
 .poem a:focus-visible {
   color: var(--cyan);
   border-bottom-color: var(--cyan);
-  outline: none;
 }
  
 /* Links inside the author line stay in the pink/purple author family
@@ -491,9 +524,9 @@ blockquote p {
   display: inline-flex;
   align-items: center;
   gap: 0.6em;
-  transition: all 0.25s ease;
+  transition: color 0.25s ease, border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
   position: relative;
-  overflow: hidden;
+  min-height: 44px;
 }
 
 .btn:hover,
@@ -501,7 +534,6 @@ blockquote p {
   border-color: var(--purple);
   color: var(--purple);
   background: rgba(189, 147, 249, 0.08);
-  outline: none;
   transform: translateY(-1px);
 }
 
@@ -568,7 +600,7 @@ blockquote p {
   text-align: center;
   margin-top: clamp(2rem, 5vw, 4rem);
   padding-block: 1rem;
-  color: var(--muted);
+  color: var(--muted-text);
   font-size: var(--fs-footer);
   font-style: italic;
   letter-spacing: 2px;
@@ -577,6 +609,51 @@ blockquote p {
   align-items: center;
   gap: 1.25em;
 }
+
+/* ==================== STATES & HELPERS ================== */
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.poem-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  min-height: 240px;
+  text-align: center;
+}
+.poem-message p {
+  font-family: var(--font-body);
+  font-style: italic;
+  color: var(--muted-text);
+  margin: 0;
+}
+
+.shortcut-hint {
+  margin: calc(-1 * clamp(0.75rem, 2vw, 1.5rem)) 0 0;
+  text-align: center;
+  font-size: var(--fs-footer);
+  letter-spacing: 1px;
+  color: var(--muted-text);
+}
+.shortcut-hint kbd {
+  font-family: var(--font-ui);
+  font-size: 0.9em;
+  border: 1px solid var(--line);
+  border-radius: var(--btn-radius);
+  padding: 0.05em 0.45em;
+}
+/* No keyboard shortcut to advertise on touch screens */
+@media (hover: none) { .shortcut-hint { display: none; } }
 
 /* ======================= MOTION ======================== */
 
@@ -595,6 +672,11 @@ blockquote p {
 
 /* Mobile tweaks */
 @media (max-width: 480px) {
-  .controls { flex-direction: column; align-items: stretch; }
+  /* Most poems outgrow a phone screen, so start the buttons below the fold
+     where they will end up, instead of drawing them and then pushing them off. */
+  .poem { min-height: 82svh; }
+  /* New Poem full width; Copy and Share share the row beneath it */
+  .controls { display: grid; grid-template-columns: 1fr 1fr; }
+  .controls .btn-primary { grid-column: 1 / -1; }
   .btn { justify-content: center; }
 }
