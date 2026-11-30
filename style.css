@@ -298,11 +298,28 @@ body {
   font-size: var(--fs-footer);
   letter-spacing: 1px;
   color: var(--fg);
-  background: var(--bg-soft);
   border: 1px solid var(--line);
   border-radius: var(--btn-radius);
-  padding: 0.4em 0.8em;
+  /* Extra right padding leaves room for the custom chevron */
+  padding: 0.4em 2.4em 0.4em 0.8em;
   cursor: pointer;
+
+  /* Hide the browser's arrow and draw our own, so we control its spacing.
+     Two small gradient triangles form the caret; currentColor makes it
+     follow each theme's text color and the purple hover state. */
+  -webkit-appearance: none;
+     -moz-appearance: none;
+          appearance: none;
+  background-color: var(--bg-soft);
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-size: 0.35em 0.35em, 0.35em 0.35em;
+  background-repeat: no-repeat;
+  /* Change the 1em in both values to move the chevron closer to or farther from the edge */
+  background-position:
+    calc(100% - 1em - 0.35em) 55%,
+    calc(100% - 1em) 55%;
   transition: border-color 0.25s ease, color 0.25s ease;
 }
 
