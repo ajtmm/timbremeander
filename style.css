@@ -300,26 +300,22 @@ body {
   color: var(--fg);
   border: 1px solid var(--line);
   border-radius: var(--btn-radius);
-  /* Extra right padding leaves room for the custom chevron */
-  padding: 0.4em 2.4em 0.4em 0.8em;
-  cursor: pointer;
 
-  /* Hide the browser's arrow and draw our own, so we control its spacing.
-     Two small gradient triangles form the caret; currentColor makes it
-     follow each theme's text color and the purple hover state. */
+  /* Replace the native arrow with one we can place: two small triangles
+     drawn in currentColor, so it follows each theme and the hover color. */
   -webkit-appearance: none;
-     -moz-appearance: none;
           appearance: none;
   background-color: var(--bg-soft);
   background-image:
     linear-gradient(45deg, transparent 50%, currentColor 50%),
     linear-gradient(135deg, currentColor 50%, transparent 50%);
-  background-size: 0.35em 0.35em, 0.35em 0.35em;
-  background-repeat: no-repeat;
-  /* Change the 1em in both values to move the chevron closer to or farther from the edge */
   background-position:
-    calc(100% - 1em - 0.35em) 55%,
-    calc(100% - 1em) 55%;
+    right 1.1em top 55%,     /* <- distance from the right edge */
+    right 0.8em top 55%;
+  background-size: 0.3em 0.3em;
+  background-repeat: no-repeat;
+  padding: 0.4em 2.4em 0.4em 0.8em;   /* right padding keeps text clear of the chevron */
+  cursor: pointer;
   transition: border-color 0.25s ease, color 0.25s ease;
 }
 
